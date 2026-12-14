@@ -37,7 +37,7 @@ Prefer the command line? The images and `esptool` commands are in the hardware r
 2. If the button does not load, open **[http://hobeian.local](http://hobeian.local)** yourself, or use the address your router gave the hub. In the router's client list the hub is called `hobeian`.
 3. On the first visit you choose the **admin password**. It is kept as a salted hash; you need it again on any new browser. Do this within ten minutes of plugging the hub in: after that it refuses a new password until you unplug it and plug it back in, so nobody who finds an unclaimed hub later can take it.
 
-![A new hub: the Devices page explains how to pair](images/first-20/01-empty.png)
+![The Info page after first boot: firmware, network, radio and the Help links](images/first-20/01-info.png)
 
 ## 3. Pair a device (3 minutes)
 
@@ -55,7 +55,7 @@ Rename it to something short without spaces — `front_door`, `living_room_lamp`
 
 Open a device. The **States** tab shows what it reports; writable values are controls — a switch for a plug, a slider for brightness, a menu for a mode.
 
-![A smart plug's live values](images/first-20/04-device.png)
+![A device's live States tab, showing readable values and controls](images/first-20/04-device.png)
 
 ## 5. Your first automation (3 minutes)
 
@@ -69,7 +69,7 @@ ON front_door#contact=0 DO zigbee.set living_room_lamp state 1 ENDON
 
 It reads: when `front_door` reports `contact` = 0 (door opened), switch `living_room_lamp` on. The **Help** tab next to the editor lists every trigger and action. A rule that names a device the hub no longer has (renamed, removed) is flagged in the list.
 
-![Rules on a hub](images/first-20/05-rules.png)
+![The New Rule dialog with its Recipe tab and recipe choices](images/first-20/05-rules.png)
 
 ## Where next
 
