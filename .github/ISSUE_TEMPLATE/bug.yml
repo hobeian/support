@@ -1,0 +1,43 @@
+# SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
+# SPDX-License-Identifier: AGPL-3.0-or-later
+name: Bug report
+description: Something in Hobeian does not work as it should.
+title: "[bug] "
+labels: [bug, triage]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open Devices
+        2. Press + Add a device
+        3. ...
+  - type: dropdown
+    id: build
+    attributes:
+      label: Which Hobeian build?
+      options:
+        - hobeian hub gen1
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Firmware and web UI version
+      description: Info page → **Firmware** and **Web UI**.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs
+      description: The Log page, or the serial console around the problem. Remove anything private (Wi-Fi passwords, tokens).
+      render: shell
