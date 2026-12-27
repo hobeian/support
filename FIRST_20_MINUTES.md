@@ -3,91 +3,55 @@ SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
-# Your first 20 minutes with hobeian hub gen1
+[简体中文](zh-CN/FIRST_20_MINUTES.md) · [Support](README.md)
 
-From unboxing to a Zigbee sensor switching a lamp — no toolchain, no cloud account.
+# Your first 20 minutes with Hobeian Hub Gen 1
 
-**hobeian hub gen1** is an Ethernet Zigbee hub with its radio built in. Nothing here needs Wi‑Fi setup, a Raspberry Pi or an account with a cloud service.
+You need a powered hub, a phone or computer on the same network, and a Zigbee device. For the example, use a presence sensor and a controllable light. The screenshots below are from [hobeian.local](http://hobeian.local/). Labels can differ by firmware.
 
-> All screenshots in this guide were taken at **http://hobeian.local** after the hub was set up.
-> If a step does not match what you see, [report a problem](https://github.com/hobeian/support/issues/new?template=bug.yml) or ask in [Discussions](https://github.com/hobeian/support/discussions).
+## 1. Connect the hub
 
-## What you need
+If firmware is installed, skip flashing. Connect an Ethernet model to your router. For a Wi-Fi model, join the hub's setup access point and configure your home network, then reconnect your phone to that network.
 
-- one **hobeian hub gen1**
-- a USB‑C **data** cable (charge‑only cables are a classic time sink)
-- an Ethernet cable to your router
-- **Chrome** or **Edge** on a desktop computer
-- a Zigbee device to pair: a contact sensor, a plug or a bulb
+For a blank unit use Chrome or Edge, a USB-C data cable and the [Hobeian flasher](https://hobeian.com/flash/). Select the matching board. Install the Zigbee radio if offered and required, then install the hub firmware. Keep power connected.
 
-## 1. Install the firmware (5 minutes)
+## 2. Sign in
 
-1. Open the [Hobeian flasher](https://hobeian.com/flash/) and choose the **hobeian hub gen1** card.
-2. Plug the hub's USB‑C data port into your computer, and plug Ethernet into your router **before** you press Install — that is how the flasher finds the hub after it restarts.
-3. If the flasher offers **Install the Zigbee radio**, press it once (about a minute). This is a one‑time step for a new hub.
-4. Press **Install the hub** and wait about four minutes.
-
-The flasher picks the right image for your hub. If a radio install is skipped, the web UI still works but the Devices page says the radio is not running — see [Troubleshooting](TROUBLESHOOTING.md).
-
-Prefer the command line? The images and `esptool` commands are in the hardware repository's README; the flasher remains the simplest path.
-
-## 2. First boot (2 minutes)
-
-1. When the install finishes, the flasher shows **Open your hub** — click it. A second link with the hub's address and a QR code is shown for a phone on the same network.
-2. If the button does not load, open **[http://hobeian.local](http://hobeian.local)** yourself, or use the address your router gave the hub. In the router's client list the hub is called `hobeian`.
-3. On the first visit you choose the **admin password**. It is kept as a salted hash; you need it again on any new browser. Do this within ten minutes of plugging the hub in: after that it refuses a new password until you unplug it and plug it back in, so nobody who finds an unclaimed hub later can take it.
+Open [the hub](http://hobeian.local/) or its IP address from your router. On an unclaimed hub set the admin password within ten minutes of power-on. Open **Info** and record the firmware and Web UI versions.
 
 ![The Info page after first boot: firmware, network, radio and the Help links](images/first-20/01-info.png)
 
-## 3. Pair a device (3 minutes)
+## 3. Pair a device
 
-1. On **Devices**, press **+ Add a device**. The hub listens for new devices for two minutes and the panel tells you what it sees: joined, reading what it is, ready, or not supported.
-2. Put the device into pairing mode. Most sensors: hold the button for about five seconds until the light blinks. Bulbs: switch them off and on five or six times.
-3. Stay on the page. The device appears within a minute.
+Open **Devices → Add a device**. While the countdown runs, put the device into pairing mode following its manual. Keep a battery device awake until the interview finishes. Close joining after use.
 
 ![Add a device: listening and counting down](images/first-20/02-permit-join.png)
 
-Rename it to something short without spaces — `front_door`, `living_room_lamp` — with the pencil button. Automations refer to devices by that name.
+Rename each device so you can recognize it in the editor.
 
 ![Paired devices](images/first-20/03-devices.png)
 
-## 4. See its values (1 minute)
+## 4. Check the values
 
-Open a device. The **States** tab shows what it reports; writable values are controls — a switch for a plug, a slider for brightness, a menu for a mode.
+Open the device, trigger the sensor and check its reported attribute and value. Try the lamp's switch. Values and writable controls vary by model.
 
 ![A device's live States tab, showing readable values and controls](images/first-20/04-device.png)
 
-## 5. Your first automation (3 minutes)
+## 5. Build a visual automation
 
-Go to **Rules → + New Rule**. The **Recipe** tab asks what should happen — *Light on when a door opens* — then which door sensor and which light, from the devices you have paired. It shows the rule in one sentence; **Test the action now** switches the light so you know the hub can reach it, and **Save rule** stores it. Open the door.
+Open [Automation & Scenes](http://hobeian.local/#/automation) → **New automation → Graph**. Name it “Hall light”. Use the initial trigger and action cards. Click a card to edit it.
 
-Behind the recipe is one line of the rules language, visible on the **DSL** tab:
-
+```mermaid
+flowchart LR
+ A["Presence = 1"] --> B["Hold for 10 s"] --> C["Delay 5 s"] --> D["Turn on hall light"]
 ```
-ON front_door#contact=0 DO zigbee.set living_room_lamp state 1 ENDON
-```
 
-It reads: when `front_door` reports `contact` = 0 (door opened), switch `living_room_lamp` on. The **Help** tab next to the editor lists every trigger and action. A rule that names a device the hub no longer has (renamed, removed) is flagged in the list.
+1. Select the trigger, choose the sensor, select its presence attribute and set the comparison to `= 1`. Use the value you observed if different.
+2. Drag **Hold** onto the condition and enter **10 seconds**. If the reading changes to absent before ten seconds, the countdown resets.
+3. Select the action, choose the lamp and its writable switch attribute, and set it to the on value. Drag **Delay** onto this action and enter **5 seconds**. Once triggered, the action waits independently.
+4. Add other actions by clicking or dragging them from the library. Drag a right-hand port to an action to make it run next. For multiple conditions choose **OR** or **AND**. Use **Arrange**, **Fit** or **Undo** as needed.
+5. Check the preview, select **Check DSL**, then **Save** and verify that the automation is enabled. Reopen it to check the saved settings.
 
-![The New Rule dialog with its Recipe tab and recipe choices](images/first-20/05-rules.png)
+Test with the lamp off. Brief presence of less than ten seconds should not trigger it. Clear the sensor and try again. Continuous presence should turn the light on after about 15 seconds from the first matching report. **Run now** only checks the actions. It cannot verify the trigger.
 
-## Where next
-
-- **Timers** — open a plug or relay and its **Timers** tab: **On for 30** runs a heater or a fan for half an hour, then the hub switches it off, even through a restart.
-- **Automations** — use the **Rules** editor's Help tab for triggers, actions and expressions.
-- **MQTT** — Settings → MQTT connects the hub to your broker, for Home Assistant or anything else.
-- **Updates** — the **OTA** page takes the URL of a release's `-ota.bin` file and updates the hub in place, web UI included; devices, rules and scripts stay.
-- **Backups** — Settings → Backup. **Full backup** saves the whole hub — the Zigbee network, devices, rules, scripts and settings — in one file locked with a password you choose.
-- **A device that does not work?** [Ask for support](https://github.com/hobeian/support/issues/new?template=device-request.yml) with the manufacturer and model its Info tab shows.
-
-## Troubleshooting
-
-The short list below. [TROUBLESHOOTING.md](TROUBLESHOOTING.md) has the long one: set‑up window, lost password, updates that roll back, backups.
-
-| What you see | What to do |
-|---|---|
-| `hobeian.local` does not load | Some Android and older Windows setups do not resolve `.local` names. Use the IP address from your router. |
-| The flasher does not list a port | Try another USB‑C cable — many are charge‑only — and another USB port. |
-| Info shows the Zigbee radio as not running | Press **Install the Zigbee radio** once in the flasher, then power the hub again. |
-| A device never appears | Press **+ Add a device** again (Retry), bring the device within a few metres of the hub, reset it to pairing mode, and watch the **Log** page while it joins. |
-| The hub resets over and over after flashing | Reflash with the flasher, which writes the right image for the hub. If that does not help, [report a problem](https://github.com/hobeian/support/issues/new?template=bug.yml). |
+[Troubleshooting](TROUBLESHOOTING.md) · [MQTT](MQTT_API.md) · [WebSocket](WEBSOCKET_API.md)

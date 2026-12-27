@@ -3,6 +3,8 @@ SPDX-FileCopyrightText: 2025-2026 Evgenij Cjura and project contributors
 SPDX-License-Identifier: AGPL-3.0-or-later
 -->
 
+[简体中文](zh-CN/TROUBLESHOOTING.md) · [Support](README.md)
+
 # Troubleshooting hobeian hub gen1
 
 One page for the things that go wrong with a **hobeian hub gen1** at home. Each entry says what you see, why, and the one thing to do next. When a step says "Info" or "Log", that is a page in the hub's web UI at **http://hobeian.local**.
@@ -57,6 +59,8 @@ One page for the things that go wrong with a **hobeian hub gen1** at home. Each 
 
 ## Updates
 
+**Current S3 + C6 builds** use local upload. Select the matching application `.bin` on the firmware page and keep power stable until verification completes. The GitHub download and redirect messages below apply to older releases. Zigbee device OTA is separate.
+
 **"The new firmware is on trial."** After an update the hub keeps the new firmware only once its storage, web server and radio have stayed healthy for five minutes in a row. A restart or power cut before then goes back to the previous version. Wait; do not start another update meanwhile.
 
 **"The image is …, not the hub firmware."** The file is not the hub's own firmware — for example the one‑time Zigbee radio installer, which goes on over USB with the browser flasher. Use the hub firmware's `-ota.bin` file.
@@ -81,7 +85,9 @@ One page for the things that go wrong with a **hobeian hub gen1** at home. Each 
 
 ## MQTT
 
-**The broker over `mqtts://` does not connect.** The hub checks the broker's certificate against the usual certificate authorities, its name against the address, and, once its clock is set, its dates. A home broker with its own CA or a self‑signed certificate passes none of the first two: paste the SHA‑256 fingerprint of its certificate into *Settings → MQTT* (the hub then trusts that certificate only). `openssl x509 -noout -fingerprint -sha256 -in broker.crt` prints it. A pinned certificate is trusted whatever its dates; any other expired certificate is refused once the hub knows the time, or when it ended before the hub's firmware was built: renew it.
+For the current form and examples see the [MQTT API guide](MQTT_API.md).
+
+**The broker over `mqtts://` does not connect.** The hub checks the broker's certificate against the usual certificate authorities, its name against the address, and, once its clock is set, its dates. A home broker with its own CA or a self‑signed certificate passes none of the first two: paste the SHA‑256 fingerprint of its certificate into *MQTT* (the hub then trusts that certificate only). `openssl x509 -noout -fingerprint -sha256 -in broker.crt` prints it. A pinned certificate is trusted whatever its dates; any other expired certificate is refused once the hub knows the time, or when it ended before the hub's firmware was built: renew it.
 
 **"Unencrypted" under the broker address.** An `mqtt://` address with a user name sends it and the password in clear, and whoever reads them can control your devices through the broker. Turn TLS on in the broker and use `mqtts://`, with the fingerprint if the certificate is your own.
 
