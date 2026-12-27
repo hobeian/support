@@ -28,7 +28,10 @@ Wait for the matching ID and `ok: true` before sending further commands. On fail
 | `device.list` | List devices and copy an ieee value |
 | `device.get` | Get device details and exposed attributes |
 | `device.attr.set` | Set a writable attribute |
-| `automation.list` | List automations |
+| `automation.list` | List automations and scenes, distinguished by the boolean `scene` |
+| `scene.list` | List only scenes |
+| `scene.run` | Start a saved scene |
+| `automation.run` | Run actions manually, bypassing conditions |
 
 ```jsonl
 {"id":2,"cmd":"status.get","args":{}}
@@ -39,6 +42,18 @@ Wait for the matching ID and `ok: true` before sending further commands. On fail
 ```
 
 Send each line separately. Request 5 controls a physical device. Substitute a test device first. Match the key and JSON value type to its controls. Lights can take an optional `transition` in seconds inside `args`.
+
+## Run scenes and automations
+
+Use firmware with scene support. Send request 7 for scenes or request 6 above for all entries. In the `data` array, `scene: true` identifies scenes and `scene: false` identifies automations. The outer `id` matches replies. Set `args.id` to the numeric ID from the list. Replace the sample IDs before sending each command to avoid operating the wrong devices.
+
+```jsonl
+{"id":7,"cmd":"scene.list","args":{}}
+{"id":8,"cmd":"scene.run","args":{"id":3}}
+{"id":9,"cmd":"automation.run","args":{"id":5}}
+```
+
+Request 8 accepts only scene IDs. Request 9 acts like **Run now**, even for disabled automations. It skips conditions and hold times while preserving action delays. An `ok: true` reply means execution started. Verify device state with attribute reports or a fresh read before retrying a timeout.
 
 ## Responses and events
 

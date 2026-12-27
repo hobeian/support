@@ -28,7 +28,10 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 | `device.list` | 列出设备，复制返回的 ieee |
 | `device.get` | 读取设备详情及可用属性 |
 | `device.attr.set` | 写入可控属性 |
-| `automation.list` | 列出自动化 |
+| `automation.list` | 列出自动化和场景，按 `scene` 布尔值区分 |
+| `scene.list` | 仅列出场景 |
+| `scene.run` | 一键执行场景 |
+| `automation.run` | 手动运行动作，跳过触发条件 |
 
 ```jsonl
 {"id":2,"cmd":"status.get","args":{}}
@@ -39,6 +42,18 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ```
 
 每行单独发送。请求 5 会实际控制设备，请先换成测试设备地址。使用设备支持的键名和 JSON 类型，灯具可在 `args` 中加入 `transition`，单位为秒。
+
+## 执行场景和自动化
+
+需要支持场景的固件。先发第 7 条查询场景，或发上面的第 6 条查询全部记录。响应的 `data` 数组中，`scene: true` 表示场景，`scene: false` 表示自动化。外层 `id` 用于匹配请求和响应，`args.id` 是列表中的数字编号。请先替换示例编号，再逐条发送，避免误操作设备。
+
+```jsonl
+{"id":7,"cmd":"scene.list","args":{}}
+{"id":8,"cmd":"scene.run","args":{"id":3}}
+{"id":9,"cmd":"automation.run","args":{"id":5}}
+```
+
+第 8 条仅接受场景编号。第 9 条相当于「立即运行」，即使自动化已停用也会执行，跳过条件和条件持续时间，保留各动作的延时。`ok: true` 表示已启动执行，设备是否生效需另查属性或监听上报。超时后先确认状态，以免重复执行。
 
 ## 响应与实时事件
 

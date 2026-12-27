@@ -66,4 +66,14 @@ flowchart LR
 
 Test with the lamp off. Brief presence of less than ten seconds should not trigger it. Clear the sensor and try again. Continuous presence should turn the light on after about 15 seconds from the first matching report. **Run now** only checks the actions. It cannot verify the trigger.
 
+## 6. Run a scene with one click
+
+Open [Automation & Scenes](http://hobeian.local/#/automation), choose **New scene** and name it “Welcome home”. A scene has no automatic trigger. Start it from the page or the API.
+
+1. Select the entrance light and set its writable switch attribute to on with a delay of 0.
+2. Choose **Add action**. Turn on the living room light with a delay of 5 seconds. Use the attribute and value offered by each device.
+3. Save and select **Run now · Welcome home** under **Scenes**. The entrance light should turn on immediately and the living room light about five seconds later.
+
+A scene supports 1–4 actions. Reorder them with the arrows. Each step waits 0–86400 whole seconds before running. The first delay starts when you run the scene. Later delays start after the preceding command is issued, so delays add up. You can also run scenes over [WebSocket](WEBSOCKET_API.md).
+
 [Troubleshooting](TROUBLESHOOTING.md) · [MQTT](MQTT_API.md) · [WebSocket](WEBSOCKET_API.md)
