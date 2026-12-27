@@ -19,7 +19,9 @@ For a blank unit use Chrome or Edge, a USB-C data cable and the [Hobeian flasher
 
 Open [the hub](http://hobeian.local/) or its IP address from your router. On an unclaimed hub set the admin password within ten minutes of power-on. Open **Info** and record the firmware and Web UI versions.
 
-![The Info page after first boot: firmware, network, radio and the Help links](images/first-20/01-info.png)
+**Firmware** shows the build date and time. **Web UI** shows the date the interface files were last modified. In this example, WiFi is connected and the Zigbee radio is running. The **Help** card links to both API guides.
+
+![Info page showing versions, network status, resources and help links](images/first-20/01-info.png)
 
 ## 3. Pair a device
 
@@ -38,6 +40,16 @@ Open the device, trigger the sensor and check its reported attribute and value. 
 ![A device's live States tab, showing readable values and controls](images/first-20/04-device.png)
 
 ## 5. Build a visual automation
+
+### Read the graph
+
+Choose components on the left, follow the connections in the center and edit the selected node on the right. Blue cards are conditions, the orange card combines them and green cards are actions. Click the screenshot to enlarge it.
+
+![Graph editor with a presence condition and a time window feeding an AND node and an Alarm action](images/first-20/auto-en.png)
+
+The selected condition checks for `presence = 1`. **Hold for (seconds)** is zero, so there is no minimum duration. **AND** requires the time window to match too. When presence changes to 1 between 00:30 and 01:30, the hub sets the Alarm device's `state` to 1.
+
+### Try it: turn on a hall light when someone arrives
 
 Open [Automation & Scenes](http://hobeian.local/#/automation) → **New automation → Graph**. Name it “Hall light”. Use the initial trigger and action cards. Click a card to edit it.
 
