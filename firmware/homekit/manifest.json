@@ -3,15 +3,15 @@
   "model": "Hobeian S3-C6",
   "channel": "homekit",
   "project": "zg-wired-core",
-  "version": "2026-12-28 23:51",
+  "version": "2026-12-29 00:22",
   "builds": [
     {
       "chipFamily": "ESP32-S3",
       "ota": {
         "path": "https://cdn.jsdelivr.net/gh/hobeian/support@master/firmware/homekit/firmware.bin",
-        "size": 5719504,
-        "sha256": "9cb634ebd50beaf1c52ab30b09f177bbac0c1a8b246087dce4d9c0c425b46b57",
-        "crc32": "0bddf69d",
+        "size": 5722944,
+        "sha256": "2997034bff92b320a60fc534912caa49f10a34563d6053db07903bfac56dc61d",
+        "crc32": "37ed36e5",
         "encoding": "xor32-v1"
       }
     }

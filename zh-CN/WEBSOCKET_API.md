@@ -65,3 +65,22 @@ SPDX-License-Identifier: AGPL-3.0-or-later
 ```
 
 示例仅展示结构。`attr.bulk` 按 IEEE 合并设备变化，`status.tick` 只覆盖本次出现的字段。写请求成功后，等设备上报或重新读取确认。断线后逐步延长重连间隔，重新认证并获取状态和设备列表。不要自动重发未确认的控制命令。
+
+## Zigbee 和 WiFi 设备管理
+
+登录后，每次向本地 WebSocket 发送一条 JSON。
+
+| 操作 | 请求示例 |
+|---|---|
+| 允许 Zigbee 入网 | `{"id":1,"cmd":"zigbee.add","args":{"duration":120}}` |
+| 停止 Zigbee 入网 | `{"id":2,"cmd":"zigbee.stop","args":{}}` |
+| 删除 Zigbee 设备 | `{"id":3,"cmd":"zigbee.remove","args":{"ieee":"00158D0007A1B2C3"}}` |
+| 扫描 WiFi 设备 | `{"id":4,"cmd":"wifi.add","args":{"encrypted":false}}` |
+| 停止 WiFi 扫描 | `{"id":5,"cmd":"wifi.stop","args":{}}` |
+| 删除 WiFi 设备 | `{"id":6,"cmd":"wifi.remove","args":{"mac":"020000000011"}}` |
+
+每次用新的正整数 `id` 关联响应。成功示例 `{"id":1,"ok":true}`，失败示例 `{"id":6,"ok":false,"err":"unknown device"}`。
+
+- 添加命令打开配对窗口，成功响应不代表已有设备加入。停止只关闭窗口，已配对设备保留。Zigbee 的 `duration` 为 1–254 秒，默认 120 秒。删除使用 16 位十六进制 IEEE 地址，默认保留重新入网时可复用的资料。只有需要彻底清除记录时才在 `args` 中加 `"hard":true`。
+- WiFi 设备指 ESP-NOW 子设备。扫描 120 秒，每 3 秒广播一次。加密扫描在 `args` 内设置 `"encrypted":true` 和 32 位十六进制 `key`。扫描时密钥会明文广播，请在可信环境操作。删除时填写设备 STA MAC。网关会尝试单播 `remove` 并停止扫描，成功仅代表网关已删除。
+- 仍可使用原有命令 `zigbee.permit_join`, `zigbee.permit_join.status`, `device.delete`, `now.open`, `now.close`, `now.remove`, `now.list`.

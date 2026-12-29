@@ -65,3 +65,22 @@ Match replies by `id` and read results from `data`. Device lists may be arrays o
 ```
 
 Examples illustrate the envelope. Merge `attr.bulk` entries by IEEE and update only fields present in `status.tick`. Confirm writes through reports or readback. Reconnect with backoff, authenticate again and reload state and devices. Avoid replaying unconfirmed writes.
+
+## Manage Zigbee and WiFi devices
+
+After authentication send one JSON object per local WebSocket frame.
+
+| Action | Request |
+|---|---|
+| Open Zigbee joining | `{"id":1,"cmd":"zigbee.add","args":{"duration":120}}` |
+| Stop Zigbee joining | `{"id":2,"cmd":"zigbee.stop","args":{}}` |
+| Remove Zigbee device | `{"id":3,"cmd":"zigbee.remove","args":{"ieee":"00158D0007A1B2C3"}}` |
+| Scan WiFi devices | `{"id":4,"cmd":"wifi.add","args":{"encrypted":false}}` |
+| Stop WiFi scan | `{"id":5,"cmd":"wifi.stop","args":{}}` |
+| Remove WiFi device | `{"id":6,"cmd":"wifi.remove","args":{"mac":"020000000011"}}` |
+
+Use a fresh positive integer `id` to match replies. Success `{"id":1,"ok":true}`, failure `{"id":6,"ok":false,"err":"unknown device"}`.
+
+- Add opens a pairing window. Success does not confirm a join. Stop closes the window and keeps existing devices. Zigbee `duration` accepts 1–254 seconds and defaults to 120. Use a 16-digit hexadecimal IEEE address. Removal retains settings for rejoining by default. Only add `"hard":true` to `args` to purge the record.
+- WiFi means ESP-NOW devices. Scans run for 120 seconds with a broadcast every three seconds. For encrypted unicast set `"encrypted":true` and a 32-hex-digit `key` in `args`. Scans broadcast this key in clear text. Use a trusted environment. Remove by STA MAC. The hub stops scanning and attempts a unicast `remove`. Success confirms local removal only.
+- Existing commands remain available `zigbee.permit_join`, `zigbee.permit_join.status`, `device.delete`, `now.open`, `now.close`, `now.remove`, `now.list`.

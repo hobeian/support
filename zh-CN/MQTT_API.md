@@ -43,3 +43,21 @@ mosquitto_pub -h broker.lan -t 'hobeian/devices/00158D0007A1B2C3/set' -m '{"stat
 ```
 
 单属性路径是 `根主题/devices/IEEE/属性名/set`。只写设备支持的可写属性。灯具的 `transition` 为可选渐变秒数。发布成功只代表消息已发送，需核对新的状态上报。没有响应时检查主题大小写、访问权限和设备是否在线。无需开启 Home Assistant 自动发现。
+
+## Zigbee 和 WiFi 设备管理
+
+先订阅 `hobeian/bridge/response`，再向 `hobeian/bridge/request` 发布一条 JSON。使用实际根主题替换 hobeian，选择 QoS 0，关闭 Retain。网关忽略带保留标志的重放消息。请通过代理服务器的 ACL 限制管理主题的发布权限。
+
+| 操作 | 请求示例 |
+|---|---|
+| 允许 Zigbee 入网 | `{"id":1,"cmd":"zigbee.add","args":{"duration":120}}` |
+| 停止 Zigbee 入网 | `{"id":2,"cmd":"zigbee.stop","args":{}}` |
+| 删除 Zigbee 设备 | `{"id":3,"cmd":"zigbee.remove","args":{"ieee":"00158D0007A1B2C3"}}` |
+| 扫描 WiFi 设备 | `{"id":4,"cmd":"wifi.add","args":{"encrypted":false}}` |
+| 停止 WiFi 扫描 | `{"id":5,"cmd":"wifi.stop","args":{}}` |
+| 删除 WiFi 设备 | `{"id":6,"cmd":"wifi.remove","args":{"mac":"020000000011"}}` |
+
+每次用新的正整数 `id` 关联响应。成功示例 `{"id":1,"ok":true}`，失败示例 `{"id":6,"ok":false,"error":"unknown device"}`。
+
+- 添加命令打开配对窗口，成功响应不代表已有设备加入。停止只关闭窗口，已配对设备保留。Zigbee 的 `duration` 为 1–254 秒，默认 120 秒。删除使用 16 位十六进制 IEEE 地址，默认保留重新入网时可复用的资料。只有需要彻底清除记录时才在 `args` 中加 `"hard":true`。
+- WiFi 设备指 ESP-NOW 子设备。扫描 120 秒，每 3 秒广播一次。加密扫描在 `args` 内设置 `"encrypted":true` 和 32 位十六进制 `key`。扫描时密钥会明文广播，请在可信环境操作。删除时填写设备 STA MAC。网关会尝试单播 `remove` 并停止扫描，成功仅代表网关已删除。
