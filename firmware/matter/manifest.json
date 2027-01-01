@@ -3,15 +3,15 @@
   "model": "Hobeian S3-C6",
   "channel": "matter",
   "project": "zg-wired-core",
-  "version": "2026-12-29 00:21",
+  "version": "2027-01-01 23:42",
   "builds": [
     {
       "chipFamily": "ESP32-S3",
       "ota": {
         "path": "https://cdn.jsdelivr.net/gh/hobeian/support@master/firmware/matter/firmware.bin",
-        "size": 6444608,
-        "sha256": "87b18fdfb63d7a331b3c8dbc712e03195e61dfbc8869ba3b113f43556e6ddb9f",
-        "crc32": "a9868d93",
+        "size": 6980144,
+        "sha256": "cca14fe454c00c8801b2960b2e4a7851718c62c6645f93fd18045cf60562dd66",
+        "crc32": "35313f2b",
         "encoding": "xor32-v1"
       }
     }
